@@ -1,0 +1,33 @@
+PODS:
+  - Flutter (1.0.0)
+  - Superscript (1.0.15)
+  - SuperwallKit (4.16.3):
+    - Superscript (= 1.0.15)
+  - superwallkit_flutter (0.0.1):
+    - Flutter
+    - SuperwallKit (= 4.16.3)
+
+DEPENDENCIES:
+  - Flutter (from `Flutter`)
+  - superwallkit_flutter (from `.symlinks/plugins/superwallkit_flutter/ios`)
+
+SPEC REPOS:
+  trunk:
+    - Superscript
+    - SuperwallKit
+
+EXTERNAL SOURCES:
+  Flutter:
+    :path: Flutter
+  superwallkit_flutter:
+    :path: ".symlinks/plugins/superwallkit_flutter/ios"
+
+SPEC CHECKSUMS:
+  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  Superscript: 55de63e7dc445d0f095c44f25d446889c7ba851d
+  SuperwallKit: cc36fb21cc039165e6cbd1049592c59089e2eb23
+  superwallkit_flutter: 438fa95c5e76fce37eb20780a0e99fc4c58f3190
+
+PODFILE CHECKSUM: 53a6aebc29ccee84c41f92f409fc20cd4ca011f1
+
+COCOAPODS: 1.17.0
