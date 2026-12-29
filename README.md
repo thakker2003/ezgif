@@ -4,16 +4,70 @@ A dark, image-led GIF utility for iOS (formerly GIF Studio): a Home screen built
 supplied design, a six-tool GIF editor, and three creation flows that turn videos, photos and Live Photos
 into real animated GIFs you can save to your photo library.
 
-Flutter stable (3.44 / Dart 3.12), portrait-first, iOS 15+. One Dart package (`image`,
-pure Dart) and **no plugins** — everything native is implemented in the Runner target, so
-`ios/Runner.xcodeproj` builds on its own.
+Flutter stable (3.44 / Dart 3.12), portrait-first, iOS 15+. The GIF engine uses one Dart
+package (`image`), and the only plugin is Superwall, for paywalls. The photo picker, video
+frames, saving and sharing are written in Swift in the Runner target.
 
-## Running
+## Install
+
+EZGIF runs on iPhone and in the iOS Simulator, so you need a Mac with:
+
+* [Xcode](https://apps.apple.com/app/xcode/id497799835). Open it once, so it can finish setting itself up.
+* [Flutter](https://docs.flutter.dev/get-started/install) 3.44 or later
+* [CocoaPods](https://guides.cocoapods.org/using/getting-started.html)
+
+### In the simulator
+
+1. Get the code:
+
+   ```bash
+   git clone https://github.com/thakker2003/ezgif.git
+   cd ezgif
+   flutter pub get
+   ```
+
+2. With Xcode 27, open `ios/Podfile` and add the three `target.build_configurations` lines, so that its last
+   block looks like this:
+
+   ```ruby
+   post_install do |installer|
+     installer.pods_project.targets.each do |target|
+       flutter_additional_ios_build_settings(target)
+       target.build_configurations.each do |config|
+         config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+       end
+     end
+   end
+   ```
+
+   Without them the build stops with "Target Integrity: The iOS Simulator deployment target
+   'IPHONEOS_DEPLOYMENT_TARGET' is set to 13.0".
+
+3. Open a simulator and run the app. The first build takes a few minutes:
+
+   ```bash
+   open -a Simulator
+   flutter run
+   ```
+
+### On your iPhone
+
+1. Follow steps 1 and 2 above, then open `ios/Runner.xcworkspace` in Xcode (not `Runner.xcodeproj`, which
+   can't find the plugin).
+2. Under Runner > Signing & Capabilities, choose your own team and change the bundle identifier to one of your own.
+3. Connect the iPhone, turn on Developer Mode in Settings > Privacy & Security, and run `flutter run --release`.
+4. If the iPhone doesn't trust the app yet, allow it in Settings > General > VPN & Device Management.
+
+The Android project builds only the shell of the app: the picker, video frames and saving are written for iOS.
+
+### Tests
 
 ```bash
-flutter pub get
-flutter run                 # or: flutter test / flutter analyze
+flutter test
+flutter analyze
 ```
+
+### Optional keys
 
 Every photo is bundled under `assets/images/`. No keys are committed, and the app builds
 and runs without them. Two optional services switch on when you supply your own:
@@ -24,14 +78,9 @@ and runs without them. Two optional services switch on when you supply your own:
 * **Superwall** (paywalls): `flutter run --dart-define=SUPERWALL_API_KEY=your_public_key`.
   Without it the built-in premium sheet is shown.
 
-To run on a device, pick your own team under Signing & Capabilities in Xcode.
-
-No CocoaPods: there is no `Podfile` and no `pod install` step, and Xcode can open either
-`ios/Runner.xcodeproj` or `ios/Runner.xcworkspace`. The picker, Files import, Live Photo
-movie, video frame extraction, Photos saving and the share sheet all live in
-`ios/Runner/MediaChannel.swift` behind a single method channel (`gif_studio/media`), which
-is why no plugin is needed. Adding a plugin later would bring the Podfile back — and with
-it the workspace requirement.
+The picker, Files import, Live Photo movie, video frame extraction, Photos saving and the
+share sheet all live in `ios/Runner/MediaChannel.swift` behind a single method channel
+(`gif_studio/media`), which is why none of them needs a plugin.
 
 Permissions used: `NSPhotoLibraryUsageDescription` (reading a Live Photo's motion half)
 and `NSPhotoLibraryAddUsageDescription` (saving an exported GIF). The photo picker itself
